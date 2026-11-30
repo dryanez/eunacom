@@ -484,3 +484,15 @@ export async function updateAppSetting(adminEmail, key, value) {
 export function genId() {
   return crypto.randomUUID()
 }
+
+// ── RECONSTRUCCIONES ─────────────────────────────────────────────────────────
+// Las pagadas (Julio 2026) no están en /public: el servidor da un link temporal solo con la SKU (suelta o con plan).
+export const PAID_RECON_IDS = new Set(['eunacom-jul-2026'])
+export async function fetchReconstruction(examId) {
+  const id = String(examId).replace(/\.json$/, '')
+  let url = `/data/reconstrucciones/${id}.json`
+  if (PAID_RECON_IDS.has(id)) url = (await apiFetch(`/api/user-profiles?action=recon_read&exam=${encodeURIComponent(id)}`)).url
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`Reconstruction ${id} not found`)
+  return res.json()
+}

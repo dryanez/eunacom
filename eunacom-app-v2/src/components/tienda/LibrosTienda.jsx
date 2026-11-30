@@ -8,7 +8,7 @@ import {
   PACKS, TOMOS, RECONS, RECON_JUL2026, isReleased, EXTRAS, COLLECTIONS, SINGLES, MODULES, PRODUCTS, APP_PLANS, UPGRADE_CREDIT_DAYS, TRANSFER,
   expandSkus, looseValue, cartTotal, fmtClp, itemFiles,
 } from '../../config/tienda'
-import { captureBookPaypal, createTest, genId, fetchTests, fetchLibroGordoQuestions } from '../../lib/api'
+import { captureBookPaypal, createTest, genId, fetchTests, fetchLibroGordoQuestions, fetchReconstruction } from '../../lib/api'
 import { LIBROS_GORDOS } from '../../../api/_libro-gordo.js'
 import BookCheckoutModal, { GUEST_BUYER_KEY } from './BookCheckoutModal'
 import { SPECIALTY_KEYS, fileCover } from '../../config/covers'
@@ -770,7 +770,7 @@ function TestOnlineModal({ target, onClose }) {
       if (res.error) throw new Error(res.error === 'no_access' ? 'Tu cuenta no tiene acceso al test en línea de este libro.' : 'No pudimos cargar las preguntas. Intenta de nuevo en unos minutos.')
       return res.data || []
     }
-    const data = await fetch(`/data/reconstrucciones/${target.exam.file}`).then(r => r.json())
+    const data = await fetchReconstruction(target.exam.file)
     return data.questions.filter(q => !q.excluir && (q.opciones || q.options || []).length >= 2).map(q => reconQuestion(q, target.exam.id))
   }
 
