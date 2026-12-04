@@ -52,7 +52,8 @@ export function resolvePromo(setting, now = new Date()) {
 
   const start = cfg.start ? new Date(cfg.start) : null
   const end = cfg.end ? new Date(cfg.end) : null
-  const base = { name: cfg.name || DEFAULT_PROMO.name, percent }
+  // scope 'oferta': solo vale para quien entra directo por un link a /oferta (grupos, redes), no dentro de la app
+  const base = { name: cfg.name || DEFAULT_PROMO.name, percent, onlyOferta: cfg.scope === 'oferta' }
 
   if (cfg.mode === 'on') {
     if (end && now > end) return null

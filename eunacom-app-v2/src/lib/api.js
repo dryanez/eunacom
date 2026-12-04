@@ -1,4 +1,5 @@
 import bundledClassesList from '../data/classesList.json'
+import { promoVia } from '../config/promo'
 import { supabase } from './supabase'
 
 // Frontend HTTP client — calls our Vercel API routes (or local vite-node proxy in dev)
@@ -320,7 +321,7 @@ export async function grantPremiumAccess(adminEmail, targetUserId, months) {
 export async function createCheckoutSession(userId, planId, discount = null, coupon = null) {
   return apiFetch('/api/user-profiles', {
     method: 'POST',
-    body: JSON.stringify({ action: 'checkout', userId, planId, discount, coupon })
+    body: JSON.stringify({ action: 'checkout', userId, planId, discount, coupon, via: promoVia() })
   })
 }
 
@@ -328,14 +329,14 @@ export async function createCheckoutSession(userId, planId, discount = null, cou
 export async function createGuestCheckout(email, planId, coupon = null) {
   return apiFetch('/api/user-profiles', {
     method: 'POST',
-    body: JSON.stringify({ action: 'guest_checkout', email, planId, coupon })
+    body: JSON.stringify({ action: 'guest_checkout', email, planId, coupon, via: promoVia() })
   })
 }
 
 export async function createPaypalOrder(userId, planId, coupon = null, discount = null) {
   return apiFetch('/api/user-profiles', {
     method: 'POST',
-    body: JSON.stringify({ action: 'paypal_order', userId, planId, coupon, discount })
+    body: JSON.stringify({ action: 'paypal_order', userId, planId, coupon, discount, via: promoVia() })
   })
 }
 

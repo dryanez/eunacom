@@ -56,10 +56,11 @@ async function emailDiscount(db, userId, discount) {
   return { percent: pct, expiresAt: expires.toISOString(), expired: false }
 }
 
-async function planPricing(db, { userId, planId, discount, coupon }) {
+async function planPricing(db, { userId, planId, discount, coupon, via }) {
   const plan = PLANS[planId]
   const requestedPct = (await emailDiscount(db, userId, discount)).percent
-  const promo = await getActivePromo(db)
+  let promo = await getActivePromo(db)
+  if (promo?.onlyOferta && via !== 'oferta') promo = null // promo solo para quien llegó por el link de /oferta
   const couponPct = planId === 'offer' ? 0 : (resolveCoupon(coupon)?.percent || 0)
   const discountPct = Math.max(requestedPct, promo?.percent || 0, couponPct)
   const discounted = discountPct > 0 ? Math.round(plan.price * (1 - discountPct / 100)) : plan.price
@@ -410,10 +411,10 @@ export default async function handler(req, res) {
     // --- PLAN SIN CUENTA: Mercado Pago solo con el correo (links de grupos y redes) ---
     if (req.method === 'POST' && req.body?.action === 'guest_checkout') {
       const email = String(req.body.email || '').trim().toLowerCase()
-      const { planId, coupon } = req.body
+      const { planId, coupon, via } = req.body
       if (!GUEST_EMAIL_RE.test(email) || !PLANS[planId] || planId === 'offer') return res.status(400).json({ error: 'Correo o plan no válido' })
       const userId = GUEST_PREFIX + email
-      const { plan, discountPct, finalPrice } = await planPricing(db, { userId, planId, discount: null, coupon })
+      const { plan, discountPct, finalPrice } = await planPricing(db, { userId, planId, discount: null, coupon, via })
       const mpRes = await fetch('https://api.mercadopago.com/checkout/preferences', {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${ACCESS_TOKEN}`, 'Content-Type': 'application/json' },
@@ -443,7 +444,7 @@ export default async function handler(req, res) {
 
     // --- CHECKOUT CREATION ---
     if (req.method === 'POST' && req.body?.action === 'checkout') {
-      const { userId, planId, discount, coupon } = req.body
+      const { userId, planId, discount, coupon, via } = req.body
       if (!userId || !planId || !PLANS[planId]) return res.status(400).json({ error: 'Missing or invalid parameters' })
 
       const result = await db.execute({ sql: 'SELECT email FROM user_profiles WHERE id = ?', args: [userId] })
@@ -451,7 +452,7 @@ export default async function handler(req, res) {
       if (result.rows && result.rows.length > 0) payerEmail = result.rows[0].email
 
       // A URL coupon (?discount=30|40|50) only counts if we actually emailed that coupon to this user
-      const { plan, discountPct, credit, finalPrice } = await planPricing(db, { userId, planId, discount, coupon })
+      const { plan, discountPct, credit, finalPrice } = await planPricing(db, { userId, planId, discount, coupon, via })
       const externalReference = `${userId}|${planId}|${Date.now()}${credit ? '|credit' : ''}`
 
       const mpRes = await fetch('https://api.mercadopago.com/checkout/preferences', {
@@ -483,13 +484,13 @@ export default async function handler(req, res) {
 
     // --- PAYPAL ORDER (in-app, discount-aware) ---
     if (req.method === 'POST' && req.body?.action === 'paypal_order') {
-      const { userId, planId, coupon, discount } = req.body
+      const { userId, planId, coupon, discount, via } = req.body
       if (!userId || !PAYPAL_USD[planId]) return res.status(400).json({ error: 'Missing or invalid parameters' })
       const token = await paypalToken()
       if (!token) return res.status(503).json({ error: 'PayPal API not configured' })
 
       // Same CLP pricing as Webpay, converted proportionally to the plan's USD price
-      const { discountPct: pct, credit, finalPrice } = await planPricing(db, { userId, planId, discount, coupon })
+      const { discountPct: pct, credit, finalPrice } = await planPricing(db, { userId, planId, discount, coupon, via })
       const value = (PAYPAL_USD[planId] * (finalPrice / PLANS[planId].price)).toFixed(2)
       const r = await fetch(`${PAYPAL_API}/v2/checkout/orders`, {
         method: 'POST',

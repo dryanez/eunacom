@@ -84,7 +84,7 @@ const PaymentModal = ({ onClose }) => {
       const monthly = APP_PLANS[0].price * p.months;
       const anchor = final !== num ? num : (p.months > 1 && !p.lifetime ? monthly : null);
       const save = anchor ? Math.round((1 - final / anchor) * 100) : 0;
-      return { ...p, oldPrice: anchor ? fmtClp(anchor) : null, anchorIsMonthly: final === num && !!anchor, price: fmtClp(final), save, creditApplied: discounted - final };
+      return { ...p, oldPrice: anchor ? fmtClp(anchor) : null, anchorIsMonthly: final === num && !!anchor, price: fmtClp(final), save, saveClp: anchor && final !== num ? anchor - final : 0, creditApplied: discounted - final };
     });
   }, [discountPercent, credit]);
 
@@ -116,6 +116,12 @@ const PaymentModal = ({ onClose }) => {
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
   const [loadingMp, setLoadingMp] = useState(false);
   const [errorMp, setErrorMp] = useState(null);
+  // Oferta especial: cuenta regresiva hasta el fin de la promo
+  const [nowTs, setNowTs] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNowTs(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const promoLeft = promo?.end ? Math.max(0, new Date(promo.end).getTime() - nowTs) : 0;
+  const pad2 = n => String(n).padStart(2, '0');
+  const leftParts = { d: Math.floor(promoLeft / 864e5), h: Math.floor(promoLeft / 36e5) % 24, m: Math.floor(promoLeft / 6e4) % 60, s: Math.floor(promoLeft / 1e3) % 60 };
   
 
   useEffect(() => {
@@ -217,7 +223,27 @@ const PaymentModal = ({ onClose }) => {
       <style>{`.plan-guest{margin:.2rem 0 .9rem;padding:.85rem;border-radius:12px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.35)}
 .plan-guest label{display:block;font-weight:700;font-size:.9rem;margin-bottom:.4rem}.plan-guest label small{font-weight:500;opacity:.75}
 .plan-guest input{width:100%;padding:.75rem .85rem;border-radius:10px;border:1px solid rgba(148,163,184,.45);background:rgba(15,23,42,.6);color:inherit;font-size:1rem}
-.plan-guest p{margin:.5rem 0 0;font-size:.78rem;opacity:.8;line-height:1.4}`}</style>
+.plan-guest p{margin:.5rem 0 0;font-size:.78rem;opacity:.8;line-height:1.4}
+.oferta-hero{position:relative;overflow:hidden;margin:0 0 1rem;padding:1.15rem 1.1rem 1.1rem;border-radius:18px;background:linear-gradient(135deg,#ff3d5e 0%,#c2185b 45%,#5b1a8a 100%);color:#fff;box-shadow:0 18px 50px -18px rgba(255,61,94,.75)}
+.oferta-hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(251,191,36,.28);filter:blur(30px)}
+.oferta-hero__tag{display:inline-block;background:#fbbf24;color:#1a0b14;font-weight:900;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;padding:.35rem .8rem;border-radius:999px}
+.oferta-hero__main{display:flex;align-items:center;gap:1rem;margin-top:.7rem;position:relative;z-index:1}
+.oferta-hero__pct{font-size:3.6rem;font-weight:900;line-height:.9;letter-spacing:-.04em;color:#fbbf24;text-shadow:0 6px 24px rgba(0,0,0,.35)}
+.oferta-hero h3{margin:0;font-size:1.45rem;font-weight:900;line-height:1.1}.oferta-hero h3 u{text-decoration-color:#fbbf24;text-decoration-thickness:3px}
+.oferta-hero p{margin:.3rem 0 0;font-size:.85rem;opacity:.95;line-height:1.35}
+.oferta-hero__timer{display:flex;align-items:center;gap:.45rem;margin-top:.85rem;position:relative;z-index:1}
+.oferta-hero__timer>span{font-size:.8rem;font-weight:700;opacity:.9;margin-right:.2rem}
+.oferta-hero__timer div{min-width:3.1rem;text-align:center;background:rgba(0,0,0,.28);border-radius:10px;padding:.3rem .35rem}
+.oferta-hero__timer b{display:block;font-size:1.35rem;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}.oferta-hero__timer small{font-size:.62rem;opacity:.85;text-transform:uppercase;letter-spacing:.05em}
+.oferta-hero__list{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin-top:.9rem;position:relative;z-index:1}
+.oferta-hero__list button{all:unset;cursor:pointer;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:.05rem .5rem;padding:.6rem .75rem;border-radius:12px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.28)}
+.oferta-hero__list button.on{background:rgba(255,255,255,.24);border-color:#fbbf24}
+.oferta-hero__list .n{font-weight:800;font-size:.95rem;white-space:nowrap}.oferta-hero__list s{font-size:.78rem;opacity:.75;text-align:right}
+.oferta-hero__list b{font-size:1.25rem;font-weight:900}.oferta-hero__list em{grid-column:1/-1;font-style:normal;font-size:.82rem;font-weight:800;color:#fde68a;white-space:nowrap}
+.oferta-hero__list b{grid-column:1/-1}
+.oferta-save{display:inline-block;margin:.35rem 0 .15rem;padding:.3rem .65rem;border-radius:8px;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.55);color:#fbbf24;font-weight:800;font-size:.85rem}
+.oferta-save--pay{display:block;margin:.15rem 0;font-style:normal;text-align:right;background:none;border:0;padding:0}
+@media(max-width:520px){.oferta-hero__pct{font-size:2.9rem}.oferta-hero h3{font-size:1.2rem}.oferta-hero__timer div{min-width:2.7rem}}`}</style>
       <div className="plan-checkout__bar">
         <div>
           <div className="plan-checkout__brand"><img src="/logo.png" alt="" width="26" height="26" /><span>eunacom<b>app</b></span></div>
@@ -233,6 +259,37 @@ const PaymentModal = ({ onClose }) => {
       )}
 
       <div className="plan-checkout__body">
+        {isPromoDiscount && (
+          <div className="oferta-hero">
+            <div className="oferta-hero__tag">⏳ Oferta especial · {promo.name}</div>
+            <div className="oferta-hero__main">
+              <div className="oferta-hero__pct">−{discountPercent}%</div>
+              <div>
+                <h3>en <u>todos</u> los planes</h3>
+                <p>Precio especial para quienes llegaron por este link{promo.endLabel ? <> · hasta el <b>{promo.endLabel}</b></> : null}</p>
+              </div>
+            </div>
+            {promoLeft > 0 && (
+              <div className="oferta-hero__timer" aria-label="Tiempo que queda">
+                <span>Termina en</span>
+                <div><b>{leftParts.d}</b><small>días</small></div>
+                <div><b>{pad2(leftParts.h)}</b><small>horas</small></div>
+                <div><b>{pad2(leftParts.m)}</b><small>min</small></div>
+                <div><b>{pad2(leftParts.s)}</b><small>seg</small></div>
+              </div>
+            )}
+            <div className="oferta-hero__list">
+              {plansToDisplay.filter(p => p.saveClp > 0).map(p => (
+                <button type="button" key={p.id} className={selectedPlan.id === p.id ? 'on' : ''} onClick={() => { setSelectedPlanId(p.id); scrollToPay(); }}>
+                  <span className="n">{p.name}</span>
+                  <s>{p.oldPrice}</s>
+                  <b>{p.price}</b>
+                  <em>Ahorras {fmtClp(p.saveClp)}</em>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="plan-r26a">
           <img src={RECON_JUL2026.cover} alt="Reconstrucción EUNACOM Julio 2026" />
           <div>
@@ -242,7 +299,7 @@ const PaymentModal = ({ onClose }) => {
             <div className="plan-r26a__pr"><s>{fmtClp(RECON_JUL2026.price)}</s><b>GRATIS</b><em>con cualquier plan</em></div>
           </div>
         </div>
-        {discountPercent > 0 && (
+        {discountPercent > 0 && !isPromoDiscount && (
           <div className="plan-banner promo">
             <span>
               {isPromoDiscount ? `🔥 ${promo.name}: ${discountPercent}% DCTO${promo.endLabel ? ` hasta el ${promo.endLabel}` : ''}` : isSocialCoupon ? `🏷️ Código ${coupon.code}: ${discountPercent}% DCTO aplicado` : `🏷️ Tu ${discountPercent}% del correo ya está aplicado${emailExpires ? ` · vence el ${fmtExpiry(emailExpires)}` : ''}`}
@@ -295,6 +352,9 @@ const PaymentModal = ({ onClose }) => {
                 <div className="plan-permonth">
                   {plan.lifetime ? 'Un solo pago' : plan.months > 1 ? `≈ ${fmtClp(perMonth)} al mes` : '\u00a0'}
                   {plan.save > 0 && <span className="pack-save">Ahorras {plan.save} %</span>}
+                </div>
+                <div>
+                  {plan.saveClp > 0 && <div className="oferta-save">🔥 Ahorras {fmtClp(plan.saveClp)}</div>}
                 </div>
                 {plan.anchorIsMonthly && <div className="plan-anchor-note">vs. {plan.oldPrice} pagando mes a mes</div>}
                 <ul className="pack-feat">
@@ -370,6 +430,7 @@ const PaymentModal = ({ onClose }) => {
             <div className="plan-pay__amt">
               {selectedPlan.oldPrice && !selectedPlan.anchorIsMonthly && <s>{selectedPlan.oldPrice}</s>}
               <strong>{selectedPlan.price}</strong>
+              {selectedPlan.saveClp > 0 && <em className="oferta-save oferta-save--pay">Ahorras {fmtClp(selectedPlan.saveClp)}</em>}
               <small>CLP · pago único</small>
             </div>
           </div>

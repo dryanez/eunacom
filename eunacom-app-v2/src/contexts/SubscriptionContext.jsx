@@ -3,7 +3,7 @@ import { useAuth } from './AuthContext';
 import { isHeld } from '../config/disputeHolds';
 import { fetchUserProfile, fetchTests, fetchClaseProgress, fetchAppSettings, capturePaypalOrder, fetchUserBooks } from '../lib/api';
 import PaymentModal from '../components/PaymentModal';
-import { resolvePromo } from '../config/promo';
+import { resolvePromo, cameViaOferta } from '../config/promo';
 import { expandSkus, resolveCoupon, LIBRARY_ITEMS, LIBRARY_MIN_PLAN_MONTHS, PLAN_FREE_ITEMS } from '../config/tienda';
 
 const COUPON_KEY = 'eunacom_coupon';
@@ -58,7 +58,8 @@ export function SubscriptionProvider({ children }) {
   const [freemiumMode, setFreemiumMode] = useState('strict'); // strict or usage
   const [promoSetting, setPromoSetting] = useState(null); // admin app_settings.promo (JSON)
   const [promoLoaded, setPromoLoaded] = useState(false);
-  const promo = promoLoaded ? resolvePromo(promoSetting) : null;
+  const livePromo = promoLoaded ? resolvePromo(promoSetting) : null;
+  const promo = livePromo && (!livePromo.onlyOferta || cameViaOferta()) ? livePromo : null;
 
   // Plan y libros comprados (tienda /biblioteca)
   const [planMonths, setPlanMonths] = useState(0);
