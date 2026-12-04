@@ -1,6 +1,6 @@
 {
-  "synced_at": "2026-12-03T14:32:54.018Z",
-  "date": "2026-12-03",
+  "synced_at": "2026-12-04T20:21:53.009Z",
+  "date": "2026-12-04",
   "health_score": 91,
   "totals": {
     "clicks": 8,
@@ -18,7 +18,7 @@
     "content": {
       "filler_score": 0,
       "ai_pattern_score": 0,
-      "information_density": 0.742,
+      "information_density": 0.748,
       "repetition_score": 19,
       "overall_quality": 91,
       "flags": [],
@@ -26,8 +26,8 @@
         "filler": [],
         "ai_patterns": []
       },
-      "tokens": 2036,
-      "unique_tokens": 617
+      "tokens": 2032,
+      "unique_tokens": 616
     },
     "schema": {
       "json_ld_count": 0,
@@ -435,7 +435,7 @@
       "agent": "seo-content",
       "action": "Content Density & Readability",
       "status": "Passed 🟢",
-      "impact": "Information density: 74%, 0% filler penalty (2036 tokens)"
+      "impact": "Information density: 75%, 0% filler penalty (2032 tokens)"
     },
     {
       "agent": "seo-technical",
