@@ -235,7 +235,7 @@ const PaymentModal = ({ onClose }) => {
 .oferta-hero__timer>span{font-size:.8rem;font-weight:700;opacity:.9;margin-right:.2rem}
 .oferta-hero__timer div{min-width:3.1rem;text-align:center;background:rgba(0,0,0,.28);border-radius:10px;padding:.3rem .35rem}
 .oferta-hero__timer b{display:block;font-size:1.35rem;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}.oferta-hero__timer small{font-size:.62rem;opacity:.85;text-transform:uppercase;letter-spacing:.05em}
-.oferta-hero__list{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin-top:.9rem;position:relative;z-index:1}
+.oferta-hero__list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:.9rem;position:relative;z-index:1}
 .oferta-hero__list button{all:unset;cursor:pointer;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:.05rem .5rem;padding:.6rem .75rem;border-radius:12px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.28)}
 .oferta-hero__list button.on{background:rgba(255,255,255,.24);border-color:#fbbf24}
 .oferta-hero__list .n{font-weight:800;font-size:.95rem;white-space:nowrap}.oferta-hero__list s{font-size:.78rem;opacity:.75;text-align:right}
@@ -243,7 +243,7 @@ const PaymentModal = ({ onClose }) => {
 .oferta-hero__list b{grid-column:1/-1}
 .oferta-save{display:inline-block;margin:.35rem 0 .15rem;padding:.3rem .65rem;border-radius:8px;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.55);color:#fbbf24;font-weight:800;font-size:.85rem}
 .oferta-save--pay{display:block;margin:.15rem 0;font-style:normal;text-align:right;background:none;border:0;padding:0}
-@media(max-width:520px){.oferta-hero__pct{font-size:2.9rem}.oferta-hero h3{font-size:1.2rem}.oferta-hero__timer div{min-width:2.7rem}}`}</style>
+@media(max-width:520px){.oferta-hero__list button{grid-template-columns:1fr;padding:.55rem .65rem;min-width:0}.oferta-hero__list s{text-align:left;order:2}.oferta-hero__list .n{order:1}.oferta-hero__list b{order:3}.oferta-hero__list em{order:4;white-space:normal}.oferta-hero__pct{font-size:2.9rem}.oferta-hero h3{font-size:1.2rem}.oferta-hero__timer div{min-width:2.7rem}}`}</style>
       <div className="plan-checkout__bar">
         <div>
           <div className="plan-checkout__brand"><img src="/logo.png" alt="" width="26" height="26" /><span>eunacom<b>app</b></span></div>
