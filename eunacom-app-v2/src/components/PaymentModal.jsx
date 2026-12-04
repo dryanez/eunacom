@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { X, CheckCircle2, BookOpen, Tag, Hourglass } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { createCheckoutSession, createPaypalOrder, getEmailDiscount } from '../lib/api';
+import { createCheckoutSession, createPaypalOrder, getEmailDiscount, createGuestCheckout } from '../lib/api';
 import { isAndroidApp, PLAY_BASE_PLANS } from '../lib/playBilling';
 import PlayPayButton from './PlayPayButton';
 import Paywall from './Paywall';
@@ -153,8 +153,34 @@ const PaymentModal = ({ onClose }) => {
     }
   };
 
+  // Sin sesión: se paga con Mercado Pago solo con el correo (el plan pasa solo a la cuenta con ese correo)
+  const [guestMail, setGuestMail] = useState(() => { try { return localStorage.getItem('eunacom_guest_email') || ''; } catch { return ''; } });
+  const guestRef = React.useRef(null);
+  const guestMailOk = /^[^\s@|]+@[^\s@|]+\.[^\s@|]+$/.test(guestMail.trim());
+  const payAsGuest = async () => {
+    if (!guestMailOk) {
+      setErrorMp('Escribe tu correo para pagar: ahí te llega el acceso.');
+      guestRef.current?.focus();
+      return;
+    }
+    const email = guestMail.trim().toLowerCase();
+    setLoadingMp(true);
+    setErrorMp(null);
+    try {
+      try { localStorage.setItem('eunacom_guest_email', email); } catch {}
+      track('checkout_started', { gateway: 'mercadopago', plan: selectedPlan.id, discount_percent: discountPercent || 0, guest: true });
+      const res = await createGuestCheckout(email, selectedPlan.id, coupon?.code);
+      if (!res.init_point) throw new Error('No init_point');
+      window.location.href = res.init_point;
+    } catch (err) {
+      console.error(err);
+      setErrorMp('No pudimos abrir el pago. Inténtalo de nuevo o escríbenos por WhatsApp.');
+      setLoadingMp(false);
+    }
+  };
+
   const handleMercadoPago = async () => {
-    if (!user) return askLogin();
+    if (!user) return payAsGuest();
     setLoadingMp(true);
     setErrorMp(null);
     try {
@@ -188,6 +214,10 @@ const PaymentModal = ({ onClose }) => {
 
   return (
     <div className="plan-checkout" role="dialog" aria-modal="true" aria-label="Planes EUNACOM App">
+      <style>{`.plan-guest{margin:.2rem 0 .9rem;padding:.85rem;border-radius:12px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.35)}
+.plan-guest label{display:block;font-weight:700;font-size:.9rem;margin-bottom:.4rem}.plan-guest label small{font-weight:500;opacity:.75}
+.plan-guest input{width:100%;padding:.75rem .85rem;border-radius:10px;border:1px solid rgba(148,163,184,.45);background:rgba(15,23,42,.6);color:inherit;font-size:1rem}
+.plan-guest p{margin:.5rem 0 0;font-size:.78rem;opacity:.8;line-height:1.4}`}</style>
       <div className="plan-checkout__bar">
         <div>
           <div className="plan-checkout__brand"><img src="/logo.png" alt="" width="26" height="26" /><span>eunacom<b>app</b></span></div>
@@ -372,6 +402,22 @@ const PaymentModal = ({ onClose }) => {
           <p className="plan-refund">
             Al pagar aceptas nuestra <a href="/reembolsos" target="_blank" rel="noopener noreferrer">Política de Reembolsos</a>: como el acceso se activa de inmediato, no hay reembolsos una vez activado.
           </p>
+          {!user && (
+            <div className="plan-guest">
+              <label htmlFor="plan-guest-mail">Tu correo <small>(no necesitas cuenta para pagar)</small></label>
+              <input
+                id="plan-guest-mail"
+                ref={guestRef}
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="tucorreo@gmail.com"
+                value={guestMail}
+                onChange={e => { setGuestMail(e.target.value); setErrorMp(null); }}
+              />
+              <p>Paga con Mercado Pago y después entra a la app <b>con este mismo correo</b>: tu plan se activa solo.</p>
+            </div>
+          )}
           <PayButtons
             loading={loadingMp}
             onMercadoPago={handleMercadoPago}

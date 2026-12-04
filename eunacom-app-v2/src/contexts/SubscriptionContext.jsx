@@ -19,7 +19,21 @@ export function useSubscription() {
 let appOpenCounted = false; // one app open per page load (Paywall auto-open below)
 
 export function SubscriptionProvider({ children }) {
-  const { user, isAdmin, loading: authLoading } = useAuth();
+  const { user, isAdmin, loading: authLoading, openAuthModal } = useAuth();
+
+  // Volvió de pagar un plan sin cuenta (?guest=1): pedir que cree la cuenta con el mismo correo
+  useEffect(() => {
+    if (authLoading || user) return;
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('guest') !== '1') return;
+    let mail = '';
+    try { mail = localStorage.getItem('eunacom_guest_email') || ''; } catch {}
+    const paid = p.get('payment') === 'success' || p.get('collection_status') === 'approved' || p.get('status') === 'approved';
+    if (paid) track('payment_succeeded', { gateway: 'mercadopago', guest: true });
+    openAuthModal?.('register', paid || p.get('email') === '1'
+      ? `¡Pago recibido! Crea tu cuenta${mail ? ` con ${mail}` : ' con el mismo correo con que pagaste'} y tu plan se activa solo.`
+      : `Crea tu cuenta${mail ? ` con ${mail}` : ' con el correo con que pagaste'}: tu plan se activa apenas se confirme el pago.`, mail);
+  }, [authLoading, user?.id]);
 
   // Android app: activate Play purchases that were paid but never confirmed (app closed mid-payment)
   useEffect(() => {

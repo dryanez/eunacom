@@ -324,6 +324,14 @@ export async function createCheckoutSession(userId, planId, discount = null, cou
   })
 }
 
+// Plan sin cuenta: Mercado Pago solo con el correo; el plan pasa a la cuenta con ese correo
+export async function createGuestCheckout(email, planId, coupon = null) {
+  return apiFetch('/api/user-profiles', {
+    method: 'POST',
+    body: JSON.stringify({ action: 'guest_checkout', email, planId, coupon })
+  })
+}
+
 export async function createPaypalOrder(userId, planId, coupon = null, discount = null) {
   return apiFetch('/api/user-profiles', {
     method: 'POST',

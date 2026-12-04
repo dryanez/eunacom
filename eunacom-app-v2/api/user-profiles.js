@@ -126,6 +126,65 @@ async function sendGiftEmail({ to, subject, html }) {
   if (error) throw new Error(error.message)
 }
 
+// ── Plan sin cuenta (links de grupos/redes): la persona paga solo con su correo ─────────────────
+// El pago queda en guest_plan_grants (una fila por pago: el webhook repetido no suma meses dos veces)
+// y pasa solo a la cuenta con ese correo, ya sea que exista o que la cree después.
+const GUEST_PREFIX = 'guest:'
+const GUEST_EMAIL_RE = /^[^\s@|]+@[^\s@|]+\.[^\s@|]+$/
+const GUEST_PLAN_MONTHS = { '1m': 1, offer: 1, '3m': 3, '6m': 6, '1y': 12, life: LIFETIME_MONTHS }
+const ensureGuestGrants = db => ensureOnce('user-profiles:guest_plan_grants-table', () => db.execute({
+  sql: `CREATE TABLE IF NOT EXISTS guest_plan_grants (payment_ref TEXT PRIMARY KEY, email TEXT NOT NULL, plan_id TEXT NOT NULL,
+        months INTEGER NOT NULL, amount INTEGER, created_at TEXT DEFAULT (datetime('now')), user_id TEXT, claimed_at TEXT)`, args: []
+}))
+
+async function extendPremium(db, userId, months) {
+  const r = await db.execute({ sql: `SELECT premium_until FROM user_profiles WHERE id = ?`, args: [userId] }).catch(() => ({ rows: [] }))
+  let base = new Date()
+  const cur = r.rows?.[0]?.premium_until ? new Date(r.rows[0].premium_until) : null
+  if (cur && cur > base) base = cur
+  if (months === 12) base.setFullYear(base.getFullYear() + 1)
+  else base.setMonth(base.getMonth() + months)
+  await db.execute({
+    sql: `UPDATE user_profiles SET is_premium = 1, premium_until = ?, plan_months = ?, updated_at = datetime('now') WHERE id = ?`,
+    args: [base.toISOString(), months, userId]
+  })
+  return base.toISOString()
+}
+
+// Pasa a la cuenta los planes pagados sin cuenta con este correo. Devuelve cuántos activó.
+async function claimGuestPlans(db, userId, email) {
+  const mail = String(email || '').trim().toLowerCase()
+  if (!userId || !mail || String(userId).startsWith(GUEST_PREFIX)) return 0
+  await ensureGuestGrants(db)
+  const g = await db.execute({ sql: `SELECT payment_ref, months FROM guest_plan_grants WHERE email = ? AND claimed_at IS NULL`, args: [mail] })
+  let n = 0
+  for (const row of g.rows || []) {
+    const u = await db.execute({
+      sql: `UPDATE guest_plan_grants SET claimed_at = datetime('now'), user_id = ? WHERE payment_ref = ? AND claimed_at IS NULL`,
+      args: [userId, row.payment_ref]
+    })
+    if (u.rowsAffected) { await extendPremium(db, userId, Number(row.months)); n++ }
+  }
+  if (n) console.log(`[Guest plan] ${n} plan(es) sin cuenta activados para ${userId}`)
+  return n
+}
+
+async function sendGuestPlanEmail(email, planId) {
+  const name = APP_PLANS.find(p => p.id === planId)?.name || 'tu plan'
+  const url = `https://www.eunacomapp.cl/dashboard?guest=1&email=1`
+  await sendGiftEmail({
+    to: email,
+    subject: `Tu plan ${name} de EUNACOM App está pagado: crea tu cuenta para entrar`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;color:#0b2545;line-height:1.55">
+      <img src="https://www.eunacomapp.cl/logo.png" width="60" alt="EUNACOM App" style="display:block;margin:20px auto 6px">
+      <h2 style="text-align:center;margin:6px 0 14px">¡Pago recibido! 🎉</h2>
+      <p>Tu plan <b>${name}</b> de EUNACOM App ya está pagado y guardado a nombre de <b>${email}</b>.</p>
+      <p>Para entrar, crea tu cuenta (o inicia sesión) <b>con este mismo correo</b>. El plan se activa solo apenas entras.</p>
+      <p style="text-align:center;margin:26px 0"><a href="${url}" style="background:#2563eb;color:#fff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:10px;display:inline-block">Crear mi cuenta y entrar →</a></p>
+      <p style="font-size:13px;color:#64748b">¿Problemas? Responde este correo o escríbenos por WhatsApp al +1 (929) 360-3799.</p></div>`
+  })
+}
+
 // Preferencia de Mercado Pago (Webpay) para un carro de libros
 async function bookPreference(db, { userId, title, amount, externalReference }) {
   const r = await db.execute({ sql: 'SELECT email FROM user_profiles WHERE id = ?', args: [userId] }).catch(() => ({ rows: [] }))
@@ -263,6 +322,17 @@ export default async function handler(req, res) {
             if (userId && planId === 'books') {
               await fulfillBookOrder(db, refPart, `mp:${paymentId}`)
               console.log(`[MP Webhook] Books order ${refPart} paid for ${userId}`)
+            } else if (userId && userId.startsWith(GUEST_PREFIX)) {
+              const email = userId.slice(GUEST_PREFIX.length).toLowerCase()
+              await ensureGuestGrants(db)
+              const ins = await db.execute({
+                sql: `INSERT OR IGNORE INTO guest_plan_grants (payment_ref, email, plan_id, months, amount) VALUES (?, ?, ?, ?, ?)`,
+                args: [`mp:${paymentId}`, email, planId, GUEST_PLAN_MONTHS[planId] || 1, Math.round(Number(paymentData.transaction_amount) || 0)]
+              })
+              const acct = await db.execute({ sql: `SELECT id FROM user_profiles WHERE LOWER(email) = ? ORDER BY created_at LIMIT 1`, args: [email] })
+              if (acct.rows?.[0]?.id) await claimGuestPlans(db, acct.rows[0].id, email)
+              else if (ins.rowsAffected) await sendGuestPlanEmail(email, planId).catch(e => console.error('[Guest plan] email failed', e))
+              console.log(`[MP Webhook] Guest plan ${planId} paid by ${email} (${acct.rows?.[0]?.id ? 'account found' : 'waiting for sign-up'})`)
             } else if (userId) {
               // Calculate expiration date - accumulate if existing subscription is active
               const existing = await db.execute({
@@ -335,6 +405,34 @@ export default async function handler(req, res) {
     // --- EMAIL DISCOUNT STATUS (/oferta?discount=…): is it this user's, and until when ---
     if (req.method === 'POST' && req.body?.action === 'discount_status') {
       return res.status(200).json(await emailDiscount(db, req.body.userId, req.body.discount))
+    }
+
+    // --- PLAN SIN CUENTA: Mercado Pago solo con el correo (links de grupos y redes) ---
+    if (req.method === 'POST' && req.body?.action === 'guest_checkout') {
+      const email = String(req.body.email || '').trim().toLowerCase()
+      const { planId, coupon } = req.body
+      if (!GUEST_EMAIL_RE.test(email) || !PLANS[planId] || planId === 'offer') return res.status(400).json({ error: 'Correo o plan no válido' })
+      const userId = GUEST_PREFIX + email
+      const { plan, discountPct, finalPrice } = await planPricing(db, { userId, planId, discount: null, coupon })
+      const mpRes = await fetch('https://api.mercadopago.com/checkout/preferences', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${ACCESS_TOKEN}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: [{ title: `${plan.title}${discountPct > 0 ? ` (${discountPct}% DCTO)` : ''}`, quantity: 1, unit_price: finalPrice, currency_id: 'CLP' }],
+          payer: { email },
+          external_reference: `${userId}|${planId}|${Date.now()}`,
+          back_urls: {
+            success: 'https://www.eunacomapp.cl/dashboard?payment=success&guest=1',
+            failure: 'https://www.eunacomapp.cl/oferta?payment=failure',
+            pending: 'https://www.eunacomapp.cl/dashboard?payment=pending&guest=1'
+          },
+          auto_return: 'approved',
+          notification_url: 'https://www.eunacomapp.cl/api/user-profiles'
+        })
+      })
+      if (!mpRes.ok) return res.status(500).json({ error: 'Error creando preferencia Mercado Pago' })
+      const data = await mpRes.json()
+      return res.json({ init_point: data.init_point, price: finalPrice })
     }
 
     // Everything below acts for the logged-in caller only (admins may act on others).
@@ -525,6 +623,11 @@ export default async function handler(req, res) {
         args: [userId]
       })
       let profile = result.rows[0] || null
+
+      // Planes pagados sin cuenta con este correo → se activan ahora en esta cuenta
+      if (profile?.email && await claimGuestPlans(db, userId, profile.email).catch(e => { console.error('[Guest plan] claim failed', e); return 0 })) {
+        profile = (await db.execute({ sql: 'SELECT * FROM user_profiles WHERE id = ?', args: [userId] })).rows[0] || profile
+      }
 
       // If user profile is not active premium, check if this email has an active subscription under another user_id (e.g. Google OAuth vs email/password duplicate ID)
       if (profile && profile.email) {
