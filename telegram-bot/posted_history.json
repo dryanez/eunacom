@@ -310,7 +310,11 @@
     "225ebb2b-f60f-4e28-b51c-0d9dd6cc070c",
     "dc442b3e-33f3-423f-906e-aa5243957db5",
     "4a7c72f5-a5fc-494b-8510-ea9b917f21da",
-    "csv_Reumatología_335_1776130343514"
+    "csv_Reumatología_335_1776130343514",
+    "17d749a1-cd28-4b93-af51-31ce16775d3e",
+    "942fe576-7b71-4e86-8908-44c2652fe77b",
+    "f55c7ccf-8d4b-4c01-a23e-350a7355b921",
+    "2b3bf3c6-3b88-5a8b-9633-39484d231e59"
   ],
   "channelHistory": {
     "@exameneunacom": [
@@ -414,7 +418,8 @@
       "1d8be5a3-31e2-4347-aab6-bbdd9ea1df16",
       "3d0e9f12-3315-4cb7-8210-510cff711555",
       "ef99557c-d0e1-484f-a460-d8b393fef98f",
-      "dc442b3e-33f3-423f-906e-aa5243957db5"
+      "dc442b3e-33f3-423f-906e-aa5243957db5",
+      "942fe576-7b71-4e86-8908-44c2652fe77b"
     ],
     "@eunacomteorico2026": [
       "44d38eaf-09ad-4ba0-bcba-8653f5a658e1",
@@ -517,7 +522,8 @@
       "d4ef4c5e-2c73-5ee0-815b-ab6ce192b13b",
       "7b114cdb-23df-4591-8f8c-b2e6a7691690",
       "72a84233-7f06-470a-8c59-d261a9bc0d10",
-      "4a7c72f5-a5fc-494b-8510-ea9b917f21da"
+      "4a7c72f5-a5fc-494b-8510-ea9b917f21da",
+      "f55c7ccf-8d4b-4c01-a23e-350a7355b921"
     ],
     "@Preguntas_Eunacom": [
       "a3280366-594c-4701-a918-626ffb695469",
@@ -618,7 +624,8 @@
       "4a7b029b-17c7-41b1-84df-8279999e403c",
       "79231e7d-ae08-45a2-9f33-ba1fa515ba50",
       "8432f197-c9fb-44ad-a1dc-54636ab3bbe6",
-      "225ebb2b-f60f-4e28-b51c-0d9dd6cc070c"
+      "225ebb2b-f60f-4e28-b51c-0d9dd6cc070c",
+      "17d749a1-cd28-4b93-af51-31ce16775d3e"
     ],
     "@Eunacom2026": [
       "7a0c29bb-b3b6-4c8a-ac4d-e437bdc049e6",
@@ -636,7 +643,8 @@
       "89a82614-9e34-4827-ac94-e9f20bd7e127",
       "dc87b2f6-52df-421a-805e-a88ac8d66918",
       "fe0730d4-f8f1-4c0f-901f-20ed2de569e2",
-      "csv_Reumatología_335_1776130343514"
+      "csv_Reumatología_335_1776130343514",
+      "2b3bf3c6-3b88-5a8b-9633-39484d231e59"
     ]
   },
   "history": [
@@ -4064,6 +4072,47 @@
           "vignetteMessageId": 2601,
           "pollMessageId": 2602,
           "explanationMessageId": 2603
+        }
+      ]
+    },
+    {
+      "postedAt": "2026-12-05T19:40:05.737Z",
+      "channels": [
+        {
+          "channelId": "@Preguntas_Eunacom",
+          "questionId": "17d749a1-cd28-4b93-af51-31ce16775d3e",
+          "topic": "Hematología",
+          "success": true,
+          "vignetteMessageId": 323,
+          "pollMessageId": 324,
+          "explanationMessageId": 325
+        },
+        {
+          "channelId": "@exameneunacom",
+          "questionId": "942fe576-7b71-4e86-8908-44c2652fe77b",
+          "topic": "Medicina Interna",
+          "success": true,
+          "vignetteMessageId": 332,
+          "pollMessageId": 333,
+          "explanationMessageId": 334
+        },
+        {
+          "channelId": "@eunacomteorico2026",
+          "questionId": "f55c7ccf-8d4b-4c01-a23e-350a7355b921",
+          "topic": "Neurología",
+          "success": true,
+          "vignetteMessageId": 337,
+          "pollMessageId": 338,
+          "explanationMessageId": 339
+        },
+        {
+          "channelId": "@Eunacom2026",
+          "questionId": "2b3bf3c6-3b88-5a8b-9633-39484d231e59",
+          "topic": "Psiquiatría",
+          "success": true,
+          "vignetteMessageId": 2614,
+          "pollMessageId": 2615,
+          "explanationMessageId": 2616
         }
       ]
     }
