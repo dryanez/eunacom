@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { isHeld } from '../config/disputeHolds'
-import { createTest, genId, fetchProgress, fetchTests } from '../lib/api'
+import { createTest, genId, fetchProgress, fetchTests, fetchReconstruction } from '../lib/api'
 import {
   Stethoscope, CheckCircle2, FileText, AlertCircle, ChevronRight, TrendingUp,
   BookOpen, X, ChevronDown, ChevronUp, PlayCircle, ArrowLeft, Clock,
@@ -279,15 +279,15 @@ const Reconstructions = () => {
     // Julio 2026: gratis con cualquier plan, o comprada suelta en la Tienda (no usa la reconstrucción gratis)
     if (exam.requires_sku && isHeld(user.id, exam.requires_sku) && !ownedBooks?.has(exam.requires_sku)) { setSelectedExam(null); navigate('/acceso-pausado'); return }
     if (exam.requires_sku && !isPremium && !ownedBooks?.has(exam.requires_sku)) { setSelectedExam(null); navigate('/biblioteca'); return }
-    if (!activeTest && !isPremium && hasExceededReconstructions) {
+    // La reconstrucción gratis solo cuenta para las que no se compran aparte (Julio 2026 comprada no la gasta)
+    if (!exam.requires_sku && !activeTest && !isPremium && hasExceededReconstructions) {
       setShowPaymentModal(true)
       return
     }
     setStarting(exam.id)
     setSelectedExam(null)
     try {
-      const res = await fetch(`/data/reconstrucciones/${exam.file}`)
-      const data = await res.json()
+      const data = await fetchReconstruction(exam.file)
       const valid = data.questions.filter(q => !q.excluir && (q.opciones || q.options || []).length >= 2)
       if (!valid.length) { alert('Sin preguntas disponibles.'); return }
       const questions = valid.map(q => toTestRunnerFormat(q, exam.id))
