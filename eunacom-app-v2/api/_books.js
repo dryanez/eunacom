@@ -69,6 +69,8 @@ async function readerUserId(req, res, opts, requested) {
   return user.id
 }
 const READER_MAX_BYTES = 400_000
+// Reconstrucciones que no están en /public: id del examen → SKU que da acceso
+const PAID_RECONS = { 'eunacom-jul-2026': { sku: 'rec-JUL2026' } }
 
 function planActive(profile) {
   if (!profile || Number(profile.is_premium) !== 1) return false
@@ -217,6 +219,22 @@ export async function handleBooks(db, req, res, opts = {}) {
       args: [`-${UPGRADE_CREDIT_DAYS} days`]
     })
     res.json({ purchases: r.rows })
+    return true
+  }
+
+  // Reconstrucciones pagadas (Julio 2026): el JSON vive en el R2 privado (libros/reconstrucciones/<id>.json), no en
+  // /public. Solo quien inició sesión y tiene la SKU (comprada suelta, o con plan activo) recibe un link temporal.
+  if (req.method === 'GET' && q.action === 'recon_read') {
+    const exam = Object.hasOwn(PAID_RECONS, q.exam) ? PAID_RECONS[q.exam] : null
+    if (!exam) { res.status(404).json({ error: 'Reconstrucción no encontrada' }); return true }
+    const userId = await readerUserId(req, res, opts, q.userId)
+    if (!userId) return true
+    const items = await readableItems(db, userId, opts.extraAdminIds)
+    if (!items.has(exam.sku)) { res.status(403).json({ error: 'no_access' }); return true }
+    if (!opts.signFile) { res.status(503).json({ error: 'Reconstrucción no disponible' }); return true }
+    const url = await opts.signFile(`reconstrucciones/${q.exam}.json`, { expiresIn: 300, privateOnly: true })
+    if (!url) { res.status(500).json({ error: 'No se pudo abrir la reconstrucción' }); return true }
+    res.json({ url })
     return true
   }
 

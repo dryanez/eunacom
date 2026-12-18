@@ -16,7 +16,7 @@ const L = 'ABCDE'
 function Sample() {
   const [q, setQ] = useState(null)
   const [pick, setPick] = useState(null)
-  useEffect(() => { fetch('/data/reconstrucciones/eunacom-jul-2026.json').then(r => r.json()).then(d => setQ(d.questions[0])).catch(() => {}) }, [])
+  useEffect(() => { fetch('/data/reconstrucciones/eunacom-jul-2026-muestra.json').then(r => r.json()).then(d => setQ(d.questions[0])).catch(() => {}) }, [])
   if (!q) return null
   const ok = String(q.correctAnswer).toUpperCase()
   return (
