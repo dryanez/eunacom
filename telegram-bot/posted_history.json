@@ -399,7 +399,10 @@
     "87255cdb-0f19-42d2-a9ea-74b48fe512cf",
     "2f4e64a0-638d-497f-8b0a-6e11bf3a117e",
     "d999b42a-6281-580b-8b2f-1f6791f6fee3",
-    "832bbe9b-6bed-51a0-b8dc-8d24fd4bbce2"
+    "832bbe9b-6bed-51a0-b8dc-8d24fd4bbce2",
+    "d1330532-0adf-513e-be90-880e6f2e3396",
+    "aa2bdd4b-189f-4c7c-bde7-256793e963fc",
+    "d71d94da-646d-4f30-9ac8-234efb75671c"
   ],
   "channelHistory": {
     "@exameneunacom": [
@@ -526,7 +529,8 @@
       "183451bb-d809-5d4f-82c9-5eb809facac2",
       "94f02232-5062-5754-9f21-1208b679f28d",
       "52329608-f91b-4084-aab2-4ff9b92df122",
-      "d999b42a-6281-580b-8b2f-1f6791f6fee3"
+      "d999b42a-6281-580b-8b2f-1f6791f6fee3",
+      "aa2bdd4b-189f-4c7c-bde7-256793e963fc"
     ],
     "@eunacomteorico2026": [
       "44d38eaf-09ad-4ba0-bcba-8653f5a658e1",
@@ -652,7 +656,8 @@
       "9aee3458-75b8-4ee0-afa6-77d96e5f6bee",
       "0272ff1b-6cf9-4284-acf7-1222504d5bed",
       "76134931-bd6e-4cc0-99fe-0c344aa8bdad",
-      "85351059-7ec6-4417-941f-cc6348850d0c"
+      "85351059-7ec6-4417-941f-cc6348850d0c",
+      "d71d94da-646d-4f30-9ac8-234efb75671c"
     ],
     "@Preguntas_Eunacom": [
       "a3280366-594c-4701-a918-626ffb695469",
@@ -776,7 +781,8 @@
       "00c4a9f5-36f7-4c35-bb45-af87356c38a6",
       "702f170d-e34b-42f4-8ee5-8274d9bfe00e",
       "4dc21115-160c-4dca-aa91-3e25fcbddb89",
-      "2f4e64a0-638d-497f-8b0a-6e11bf3a117e"
+      "2f4e64a0-638d-497f-8b0a-6e11bf3a117e",
+      "d1330532-0adf-513e-be90-880e6f2e3396"
     ],
     "@Eunacom2026": [
       "7a0c29bb-b3b6-4c8a-ac4d-e437bdc049e6",
@@ -817,7 +823,8 @@
       "7bdecb48-f63f-43a4-8cc2-b2381f47b364",
       "1bb72cb8-95de-4f47-8734-fc6b334d610a",
       "87255cdb-0f19-42d2-a9ea-74b48fe512cf",
-      "832bbe9b-6bed-51a0-b8dc-8d24fd4bbce2"
+      "832bbe9b-6bed-51a0-b8dc-8d24fd4bbce2",
+      "620eccb7-b3a7-49be-b2c8-7001741c9326"
     ]
   },
   "history": [
@@ -5188,6 +5195,47 @@
           "vignetteMessageId": 2726,
           "pollMessageId": 2727,
           "explanationMessageId": 2728
+        }
+      ]
+    },
+    {
+      "postedAt": "2026-12-30T23:18:39.943Z",
+      "channels": [
+        {
+          "channelId": "@Preguntas_Eunacom",
+          "questionId": "d1330532-0adf-513e-be90-880e6f2e3396",
+          "topic": "Endocrinología",
+          "success": true,
+          "vignetteMessageId": 401,
+          "pollMessageId": 402,
+          "explanationMessageId": 403
+        },
+        {
+          "channelId": "@exameneunacom",
+          "questionId": "aa2bdd4b-189f-4c7c-bde7-256793e963fc",
+          "topic": "Pediatría",
+          "success": true,
+          "vignetteMessageId": 410,
+          "pollMessageId": 411,
+          "explanationMessageId": 412
+        },
+        {
+          "channelId": "@eunacomteorico2026",
+          "questionId": "d71d94da-646d-4f30-9ac8-234efb75671c",
+          "topic": "Respiratorio",
+          "success": true,
+          "vignetteMessageId": 415,
+          "pollMessageId": 416,
+          "explanationMessageId": 417
+        },
+        {
+          "channelId": "@Eunacom2026",
+          "questionId": "620eccb7-b3a7-49be-b2c8-7001741c9326",
+          "topic": "Medicina Interna",
+          "success": true,
+          "vignetteMessageId": 2730,
+          "pollMessageId": 2731,
+          "explanationMessageId": 2732
         }
       ]
     }
