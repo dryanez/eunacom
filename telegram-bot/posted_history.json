@@ -406,7 +406,10 @@
     "b843c67b-ec9b-4d2e-b789-490f6be53568",
     "8f2a021e-b9e4-5a60-9d46-b4f74fa07538",
     "08096e4d-cbec-48d8-ad7d-a474fffdfa98",
-    "csv_Endocrinología_78_1776130046143"
+    "csv_Endocrinología_78_1776130046143",
+    "47d100e3-b7a9-4f75-80d0-a3562884dba7",
+    "csv_Infectología_189_1776130158879",
+    "0f9a103f-7dea-5b21-82f3-e446b0df1762"
   ],
   "channelHistory": {
     "@exameneunacom": [
@@ -535,7 +538,8 @@
       "52329608-f91b-4084-aab2-4ff9b92df122",
       "d999b42a-6281-580b-8b2f-1f6791f6fee3",
       "aa2bdd4b-189f-4c7c-bde7-256793e963fc",
-      "8f2a021e-b9e4-5a60-9d46-b4f74fa07538"
+      "8f2a021e-b9e4-5a60-9d46-b4f74fa07538",
+      "csv_Infectología_189_1776130158879"
     ],
     "@eunacomteorico2026": [
       "44d38eaf-09ad-4ba0-bcba-8653f5a658e1",
@@ -663,7 +667,8 @@
       "76134931-bd6e-4cc0-99fe-0c344aa8bdad",
       "85351059-7ec6-4417-941f-cc6348850d0c",
       "d71d94da-646d-4f30-9ac8-234efb75671c",
-      "08096e4d-cbec-48d8-ad7d-a474fffdfa98"
+      "08096e4d-cbec-48d8-ad7d-a474fffdfa98",
+      "0f9a103f-7dea-5b21-82f3-e446b0df1762"
     ],
     "@Preguntas_Eunacom": [
       "a3280366-594c-4701-a918-626ffb695469",
@@ -789,7 +794,8 @@
       "4dc21115-160c-4dca-aa91-3e25fcbddb89",
       "2f4e64a0-638d-497f-8b0a-6e11bf3a117e",
       "d1330532-0adf-513e-be90-880e6f2e3396",
-      "b843c67b-ec9b-4d2e-b789-490f6be53568"
+      "b843c67b-ec9b-4d2e-b789-490f6be53568",
+      "47d100e3-b7a9-4f75-80d0-a3562884dba7"
     ],
     "@Eunacom2026": [
       "7a0c29bb-b3b6-4c8a-ac4d-e437bdc049e6",
@@ -832,7 +838,8 @@
       "87255cdb-0f19-42d2-a9ea-74b48fe512cf",
       "832bbe9b-6bed-51a0-b8dc-8d24fd4bbce2",
       "620eccb7-b3a7-49be-b2c8-7001741c9326",
-      "csv_Endocrinología_78_1776130046143"
+      "csv_Endocrinología_78_1776130046143",
+      "1d8be5a3-31e2-4347-aab6-bbdd9ea1df16"
     ]
   },
   "history": [
@@ -5285,6 +5292,47 @@
           "vignetteMessageId": 2733,
           "pollMessageId": 2734,
           "explanationMessageId": 2735
+        }
+      ]
+    },
+    {
+      "postedAt": "2027-01-01T19:12:36.818Z",
+      "channels": [
+        {
+          "channelId": "@Preguntas_Eunacom",
+          "questionId": "47d100e3-b7a9-4f75-80d0-a3562884dba7",
+          "topic": "Neurología",
+          "success": true,
+          "vignetteMessageId": 407,
+          "pollMessageId": 408,
+          "explanationMessageId": 409
+        },
+        {
+          "channelId": "@exameneunacom",
+          "questionId": "csv_Infectología_189_1776130158879",
+          "topic": "Infectología",
+          "success": true,
+          "vignetteMessageId": 416,
+          "pollMessageId": 417,
+          "explanationMessageId": 418
+        },
+        {
+          "channelId": "@eunacomteorico2026",
+          "questionId": "0f9a103f-7dea-5b21-82f3-e446b0df1762",
+          "topic": "Cardiología",
+          "success": true,
+          "vignetteMessageId": 421,
+          "pollMessageId": 422,
+          "explanationMessageId": 423
+        },
+        {
+          "channelId": "@Eunacom2026",
+          "questionId": "1d8be5a3-31e2-4347-aab6-bbdd9ea1df16",
+          "topic": "Hematología",
+          "success": true,
+          "vignetteMessageId": 2736,
+          "pollMessageId": 2737,
+          "explanationMessageId": 2738
         }
       ]
     }
