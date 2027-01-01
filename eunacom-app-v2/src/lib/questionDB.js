@@ -1,3 +1,4 @@
+import { fetchReconstruction } from './api'
 // Lazy-loads questionDB.json from public/data/ and caches it in memory.
 // Use instead of static import to keep it out of the JS bundle.
 
@@ -44,9 +45,7 @@ function convertReconstructionQuestion(q, id) {
 
 async function getReconstructionDB(examId) {
   if (reconstructionCache[examId]) return reconstructionCache[examId]
-  const res = await fetch(`/data/reconstrucciones/${examId}.json`)
-  if (!res.ok) throw new Error(`Reconstruction ${examId} not found`)
-  const data = await res.json()
+  const data = await fetchReconstruction(examId)
   const qs = data.questions || data
   reconstructionCache[examId] = qs
   return qs
